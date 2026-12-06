@@ -65,14 +65,11 @@ def create_app() -> Flask:
     def do_reset():
         out = reset_sandbox(store, crm)
         msg = (f"Sandbox reset: {len(out['restored'])} account(s) restored to baseline, "
-               f"{len(out['voided'])} created account(s) voided (API has no delete), local history archived.")
+               f"{len(out['voided'])} created account(s) voided (API has no delete), local history archived. Queue is empty: press Run pipeline to start over.")
         if out["errors"]:
             flash(msg + " Errors: " + "; ".join(out["errors"]), "err")
         else:
             flash(msg, "ok")
-        if request.form.get("rerun"):
-            r = run(store, crm)
-            flash(f"Fresh run #{r['run_id']}: {r['stats']['new']} proposals queued.", "ok")
         return redirect(url_for("index"))
 
     @app.post("/proposals/<int:pid>/approve")

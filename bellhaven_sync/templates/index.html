@@ -98,8 +98,7 @@
   <div class="spacer"></div>
   {% if bh_url %}<a class="btn btn-ghost" href="{{ bh_url }}" target="_blank">Bellhaven in Meridian ↗</a>{% endif %}
   <form method="post" action="{{ url_for('do_reset') }}"
-        onsubmit="return confirm('Reset the sandbox to how it was received?\n\n• Every original account is restored to its baseline values\n• Accounts this tool created are voided (the API cannot delete)\n• All approvals/rejections are archived and cleared\n\nA fresh pipeline run follows.');">
-    <input type="hidden" name="rerun" value="1">
+        onsubmit="return confirm('Reset the sandbox to how it was received?\n\n• Every original account is restored to its baseline values\n• Accounts this tool created are voided (the API cannot delete)\n• All approvals/rejections are archived and cleared\n\nThe queue is left empty: press Run pipeline to start over.');">
     <button class="btn btn-reset" title="Restore the CRM and the review queue to their original state">↺ Reset sandbox</button>
   </form>
   <form method="post" action="{{ url_for('run_now') }}"><button class="btn btn-primary">Run pipeline</button></form>
