@@ -1,0 +1,6 @@
+flask>=3.0
+requests>=2.31
+urllib3<2
+beautifulsoup4>=4.12
+python-dotenv>=1.0
+pytest>=8.0

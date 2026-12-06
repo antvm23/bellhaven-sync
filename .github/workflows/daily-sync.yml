@@ -1,0 +1,59 @@
+# Daily Bellhaven -> CRM sync.
+# The job only scrapes, matches and queues proposals; it never writes to the CRM.
+# Writes happen exclusively when a reviewer approves a proposal in the review app.
+name: bellhaven-daily-sync
+
+on:
+  schedule:
+    - cron: "0 11 * * *"        # 06:00 America/Bogota / 07:00 US Eastern (EDT) every day
+  workflow_dispatch: {}          # manual "run now"
+
+concurrency:                     # never two runs against the same state at once
+  group: bellhaven-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Unit tests
+        run: pytest -q
+
+      # Decision history (SQLite) carries across runs so decided proposals are never re-proposed.
+      # In production this would be a shared Postgres the review app also reads.
+      - name: Restore decision state
+        uses: actions/cache/restore@v4
+        with:
+          path: data/bellhaven_sync.db
+          key: bellhaven-state-${{ github.run_id }}
+          restore-keys: bellhaven-state-
+
+      - name: Run pipeline (scrape + match + queue)
+        env:
+          BH_TOKEN: ${{ secrets.BH_TOKEN }}
+        run: python -m bellhaven_sync run | tee run-summary.txt
+
+      - name: Save decision state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data/bellhaven_sync.db
+          key: bellhaven-state-${{ github.run_id }}
+
+      - name: Job summary
+        if: always()
+        run: |
+          echo '### Bellhaven sync' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat run-summary.txt >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"

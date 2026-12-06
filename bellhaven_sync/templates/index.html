@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bellhaven Sync · Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #37171A; --yellow: #FAFA64; --yellow-h: #E6E650; --raspberry: #CA3051;
+    --cream: #F8F4EA; --sand: #F0E9D9; --border: #E1DED4; --text: #1F2937; --muted: #4B5563;
+    --ok: #2F7D4F; --ok-bg: #E6F2EA; --warn-bg: #FDF0F2;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--cream); color: var(--text); font: 15px/1.5 "Work Sans", system-ui, sans-serif; }
+  a { color: var(--ink); }
+  header { background: var(--ink); color: #fff; padding: 18px 32px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+  header h1 { font: 600 24px "Lora", serif; margin: 0; }
+  header h1 span { color: var(--yellow); }
+  header .meta { font-size: 13px; opacity: .85; }
+  header .spacer { flex: 1; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 32px 80px; }
+  .btn { border: 0; border-radius: 1.25rem; padding: 10px 20px; font: 600 14px "Work Sans"; cursor: pointer; color: var(--ink); text-decoration: none; display: inline-block; }
+  .btn-primary { background: var(--yellow); } .btn-primary:hover { background: var(--yellow-h); }
+  .btn-secondary { background: var(--sand); border: 1px solid var(--border); } .btn-secondary:hover { border-color: var(--raspberry); color: var(--raspberry); }
+  .btn-reset { background: transparent; color: #FFB3C1; border: 1.5px solid #CA3051; }
+  .btn-reset:hover { background: #CA3051; color: #fff; }
+  .btn-ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.4); }
+  .eyebrow { font: 600 12px "Work Sans"; letter-spacing: .06em; text-transform: uppercase; color: var(--raspberry); }
+  .flash { padding: 12px 16px; border-radius: 10px; margin-bottom: 12px; }
+  .flash.ok { background: var(--ok-bg); color: var(--ok); } .flash.err { background: var(--warn-bg); color: var(--raspberry); }
+  .warnings { background: #fff; border-left: 4px solid var(--raspberry); padding: 10px 16px; border-radius: 6px; margin-bottom: 16px; font-size: 14px; }
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  .stat { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 16px; min-width: 120px; }
+  .stat b { font: 600 22px "Lora", serif; color: var(--ink); display: block; }
+  .stat small { color: var(--muted); }
+  .tabs, .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tab { padding: 8px 16px; border-radius: 1.25rem; background: #fff; border: 1px solid var(--border); text-decoration: none; font-weight: 500; }
+  .tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip { padding: 4px 12px; border-radius: 1rem; background: var(--sand); text-decoration: none; font-size: 13px; }
+  .chip.active { outline: 2px solid var(--ink); }
+  .card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px 24px; margin-bottom: 16px; }
+  .card-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .badge { font: 600 11px "Work Sans"; letter-spacing: .05em; text-transform: uppercase; padding: 3px 10px; border-radius: 1rem; background: var(--sand); color: var(--ink); }
+  .badge.chow, .badge.departed { background: var(--raspberry); color: #fff; }
+  .badge.reparent, .badge.duplicate { background: var(--ink); color: #fff; }
+  .badge.create { background: var(--yellow); }
+  .conf { font-size: 12px; color: var(--muted); }
+  .confpill { font: 700 12px "Work Sans"; letter-spacing: .06em; text-transform: uppercase; padding: 5px 14px 5px 10px;
+              border-radius: 1rem; display: inline-flex; align-items: center; gap: 6px; }
+  .confpill::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px rgba(255,255,255,.55); }
+  .confpill.high   { background: #1E8E4E; color: #fff; }
+  .confpill.medium { background: #F5A400; color: #37171A; }
+  .confpill.low    { background: #CA3051; color: #fff; }
+  .card.conf-high   { border-left: 8px solid #1E8E4E; }
+  .card.conf-medium { border-left: 8px solid #F5A400; }
+  .card.conf-low    { border-left: 8px solid #CA3051; }
+  .card h2 { font: 600 21px "Lora", serif; margin: 6px 0 4px; color: var(--ink); }
+  .summary { margin: 0 0 14px; }
+  .warn-icon { width: 22px; height: 22px; flex-shrink: 0; vertical-align: -5px; }
+  .ac-flag { position: relative; display: inline-block; cursor: help; outline: none; }
+  .ac-flag .warn-icon { width: 18px; height: 18px; }
+  .ac-flag .comment { display: none; position: absolute; z-index: 20; top: calc(100% + 10px); left: -18px; width: 320px;
+             background: #FFF4D6; border: 1.5px solid #F5A400; border-radius: 10px; padding: 9px 12px;
+             font-size: 13px; font-weight: 400; color: var(--ink); box-shadow: 0 6px 18px rgba(55,23,26,.18); }
+  .ac-flag .comment::before { content: ""; position: absolute; top: -8px; left: 20px; width: 12px; height: 12px; background: #FFF4D6;
+             border-left: 1.5px solid #F5A400; border-top: 1.5px solid #F5A400; transform: rotate(45deg); }
+  .ac-flag:hover .comment, .ac-flag:focus .comment { display: block; }
+  .comment-title { display: block; font: 700 11px "Work Sans"; letter-spacing: .06em; text-transform: uppercase; color: var(--raspberry); margin-bottom: 2px; }
+  .cols { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; font: 600 11px "Work Sans"; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding: 4px 6px; border-bottom: 1px solid var(--border); }
+  td { padding: 6px; border-bottom: 1px solid #F1EEE6; vertical-align: top; }
+  td.m { width: 24px; text-align: center; font-weight: 700; }
+  .yes { color: var(--ok); } .no { color: var(--raspberry); } .na { color: #B9B4A6; }
+  .detail { display: block; color: var(--muted); font-size: 12px; }
+  .ops { background: var(--cream); border-radius: 10px; padding: 12px 14px; font-size: 13px; }
+  .ops ol { margin: 6px 0 0; padding-left: 18px; } .ops li { margin-bottom: 6px; word-break: break-word; }
+  .links { margin-top: 10px; font-size: 13px; } .links a { margin-right: 12px; }
+  .actions { display: flex; gap: 10px; justify-content: flex-end; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+  .actions input { border: 1px solid var(--border); border-radius: 1rem; padding: 8px 14px; font: 14px "Work Sans"; min-width: 240px; }
+  .result { margin-top: 12px; font-size: 13px; background: var(--ok-bg); color: var(--ok); padding: 10px 14px; border-radius: 10px; }
+  .result.err { background: var(--warn-bg); color: var(--raspberry); }
+  .empty { text-align: center; padding: 60px 0; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Bellhaven <span>Sync</span></h1>
+  <div class="meta">
+    {% if last_run %}Last run #{{ last_run.id }} · {{ last_run.finished_at }} ·
+      {{ last_run.stats.locations }} site communities (site says {{ last_run.stats.advertised }}) ·
+      {{ last_run.stats.crm_accounts }} CRM accounts{% else %}No runs yet{% endif %}
+  </div>
+  <div class="spacer"></div>
+  {% if bh_url %}<a class="btn btn-ghost" href="{{ bh_url }}" target="_blank">Bellhaven in Meridian ↗</a>{% endif %}
+  <form method="post" action="{{ url_for('do_reset') }}"
+        onsubmit="return confirm('Reset the sandbox to how it was received?\n\n• Every original account is restored to its baseline values\n• Accounts this tool created are voided (the API cannot delete)\n• All approvals/rejections are archived and cleared\n\nA fresh pipeline run follows.');">
+    <input type="hidden" name="rerun" value="1">
+    <button class="btn btn-reset" title="Restore the CRM and the review queue to their original state">↺ Reset sandbox</button>
+  </form>
+  <form method="post" action="{{ url_for('run_now') }}"><button class="btn btn-primary">Run pipeline</button></form>
+</header>
+
+<div class="wrap">
+  {% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+
+  {% if last_run and last_run.warnings %}
+  <div class="warnings"><div class="eyebrow">Site checks</div>
+    {% for w in last_run.warnings %}<div>{{ w }}</div>{% endfor %}</div>
+  {% endif %}
+
+  {% if last_run %}
+  <div class="stats">
+    <div class="stat"><b>{{ last_run.stats.matched }}</b><small>matched to CRM</small></div>
+    <div class="stat"><b>{{ last_run.stats.missing }}</b><small>missing in CRM</small></div>
+    <div class="stat"><b>{{ counts.get('pending', 0) }}</b><small>awaiting review</small></div>
+    <div class="stat"><b>{{ counts.get('applied', 0) }}</b><small>applied</small></div>
+    <div class="stat"><b>{{ counts.get('rejected', 0) }}</b><small>rejected</small></div>
+  </div>
+  {% endif %}
+
+  <div class="tabs">
+    {% for s in statuses %}{% if counts.get(s) or s in ('pending','applied','rejected') %}
+      <a class="tab {{ 'active' if s == status }}" href="{{ url_for('index', status=s) }}">{{ s|capitalize }} · {{ counts.get(s, 0) }}</a>
+    {% endif %}{% endfor %}
+  </div>
+  <div class="chips">
+    <a class="chip {{ 'active' if not kind }}" href="{{ url_for('index', status=status) }}">All</a>
+    {% for k, n in kind_counts|dictsort %}
+      <a class="chip {{ 'active' if k == kind }}" href="{{ url_for('index', status=status, kind=k) }}">{{ labels[k] }} · {{ n }}</a>
+    {% endfor %}
+  </div>
+
+  {% for r in rows %}{% set p = r.payload %}
+  <div class="card conf-{{ p.confidence }}" id="p{{ r.id }}">
+    <div class="card-head">
+      <span class="badge {{ p.kind }}">{{ p.label }}</span>
+      <span class="confpill {{ p.confidence }}">{{ p.confidence }} confidence</span>
+      {% if p.location_slug %}<span class="conf">· site: /communities/{{ p.location_slug }}</span>{% endif %}
+    </div>
+    <h2>{{ p.title }}</h2>
+    <p class="summary">{{ p.summary }}</p>
+    <div class="cols">
+      <div>
+        <div class="eyebrow">Evidence</div>
+        <table>
+          <tr><th></th><th>Signal</th><th>Website</th><th>CRM</th></tr>
+          {% for e in p.evidence %}
+          <tr>
+            <td class="m">{% if e.match is sameas true %}<span class="yes">✓</span>{% elif e.match is sameas false %}<span class="no">✗</span>{% else %}<span class="na">·</span>{% endif %}</td>
+            <td><b>{{ e.label }}</b></td>
+            <td>{{ e.website }}{% if e.alert %}
+              <span class="ac-flag" tabindex="0" aria-label="Phone doesn't match address state">{{ warn_icon|safe }}
+                <span class="comment" role="tooltip"><span class="comment-title">Phone doesn't match address state</span>{{ e.alert }}</span>
+              </span>{% endif %}</td>
+            <td>{{ e.crm }}{% if e.detail and not e.alert %}<span class="detail">{{ e.detail }}</span>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </table>
+      </div>
+      <div>
+        <div class="eyebrow">What will be written</div>
+        <div class="ops"><ol>{% for op in p.ops %}<li>{{ describe_op(op, p) }}</li>{% endfor %}</ol>
+          {% if p.preconditions %}<div class="detail" style="margin-top:8px">Re-checked against live CRM before writing:
+            {% for aid, f in p.preconditions.items() %}{{ aid }} {{ f|tojson }} {% endfor %}</div>{% endif %}
+        </div>
+        <div class="links">{% for label, url in p.links.items() %}<a href="{{ url }}" target="_blank">{{ label }} ↗</a>{% endfor %}</div>
+      </div>
+    </div>
+
+    {% if r.status in ('pending', 'failed') %}
+    <div class="actions">
+      <form method="post" action="{{ url_for('do_reject', pid=r.id) }}">
+        <input type="hidden" name="back" value="{{ request.full_path }}">
+        <input name="reason" placeholder="Reason (optional)">
+        <button class="btn btn-secondary">Reject</button>
+      </form>
+      <form method="post" action="{{ url_for('do_approve', pid=r.id) }}">
+        <input type="hidden" name="back" value="{{ request.full_path }}">
+        <button class="btn btn-primary">{{ 'Retry' if r.status == 'failed' else 'Approve' }}</button>
+      </form>
+    </div>
+    {% endif %}
+    {% if r.status == 'applied' and r.result %}
+      <div class="result">Applied {{ r.decided_at }} by {{ r.decided_by }} · {{ r.result.log|join('; ') }}
+        {% for ref, aid in r.result.refs.items() %} · <a href="{{ aid|crm_url }}" target="_blank">open new account ↗</a>{% endfor %}</div>
+    {% elif r.status == 'rejected' %}
+      <div class="result err">Rejected {{ r.decided_at }}{% if r.reason %}: {{ r.reason }}{% endif %}</div>
+    {% elif r.error %}
+      <div class="result err">{{ r.error }}</div>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="empty">Nothing here. {% if status == 'pending' %}Run the pipeline to refresh proposals.{% endif %}</div>
+  {% endfor %}
+</div>
+</body>
+</html>

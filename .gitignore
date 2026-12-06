@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+data/*.db
+scratch/
+.pytest_cache/
+data/*.log
+# local notes
+notas/
+data/*
+!data/.gitkeep

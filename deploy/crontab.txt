@@ -1,0 +1,4 @@
+# Local alternative (the review app runs on the same machine and reads the same SQLite file).
+# Install with: crontab -e   and paste the line below (adjust the path).
+# Every day at 06:00 local time. flock prevents overlapping runs.
+0 6 * * * cd /path/to/bellhaven-sync && /usr/bin/flock -n /tmp/bellhaven-sync.lock .venv/bin/python -m bellhaven_sync run >> data/sync.log 2>&1
